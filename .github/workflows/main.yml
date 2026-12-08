@@ -1,11 +1,10 @@
-
 name: Build ALI SHAMS VPN
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'ALI_SHAMS_VPN_3.5_FIXED_BULK.zip'
+      - 'ALI_SHAMS_VPN_3.6_REBUILD.zip'
       - '.github/workflows/main.yml'
 
 permissions:
@@ -20,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -32,8 +31,11 @@ jobs:
 
       - name: Extract Project
         run: |
+          test -f ALI_SHAMS_VPN_3.6_REBUILD.zip
+          unzip -t ALI_SHAMS_VPN_3.6_REBUILD.zip
           mkdir -p android-project
-          unzip -q ALI_SHAMS_VPN_3.5_FIXED_BULK.zip -d android-project
+          unzip -q ALI_SHAMS_VPN_3.6_REBUILD.zip -d android-project
+          test -f android-project/settings.gradle.kts
           test -f android-project/app/build.gradle.kts
 
       - name: Build APK
