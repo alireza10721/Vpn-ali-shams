@@ -1,10 +1,11 @@
+
 name: Build ALI SHAMS VPN
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'ALI_SHAMS_VPN_3.6_REBUILD.zip'
+      - 'ALI_SHAMS_VPN_3.7_STABILITY_DNS_QR.zip'
       - '.github/workflows/main.yml'
 
 permissions:
@@ -30,21 +31,28 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract Project
+        shell: bash
         run: |
-          test -f ALI_SHAMS_VPN_3.6_REBUILD.zip
-          unzip -t ALI_SHAMS_VPN_3.6_REBUILD.zip
+          set -euo pipefail
+          unzip -t ALI_SHAMS_VPN_3.7_STABILITY_DNS_QR.zip
           mkdir -p android-project
-          unzip -q ALI_SHAMS_VPN_3.6_REBUILD.zip -d android-project
-          test -f android-project/settings.gradle.kts
-          test -f android-project/app/build.gradle.kts
+          unzip -q ALI_SHAMS_VPN_3.7_STABILITY_DNS_QR.zip -d android-project
+
+          PROJECT_DIR="$(find android-project -type f \( -name settings.gradle.kts -o -name settings.gradle \) -print -quit | xargs -r dirname)"
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Gradle settings file not found"
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build APK
-        working-directory: android-project
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ALI-SHAMS-VPN-APK
-          path: android-project/app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
